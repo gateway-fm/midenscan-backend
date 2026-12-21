@@ -1,0 +1,47 @@
+{
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "object",
+          "properties": {
+            "batch_index": { "type": "integer" },
+            "block_number": { "type": "string" },
+            "id": { "type": "string" },
+            "inputs": { "type": "string" },
+            "note_aux": { "type": "string" },
+            "note_id": { "type": "string" },
+            "note_index_in_batch": { "type": "integer" },
+            "note_status": { "type": "string" },
+            "note_tag": { "type": "string" },
+            "note_type": { "type": "string" },
+            "nullifier": { "type": "string" },
+            "recipient": { "type": "string" },
+            "script_code": { "type": "string" },
+            "sender": { "type": "string" }
+          },
+          "required": [
+            "batch_index",
+            "block_number",
+            "id",
+            "inputs",
+            "note_aux",
+            "note_id",
+            "note_index_in_batch",
+            "note_status",
+            "note_tag",
+            "note_type",
+            "nullifier",
+            "recipient",
+            "script_code",
+            "sender"
+          ]
+        }
+      },
+      "required": ["note"]
+    }
+  },
+  "required": ["data"]
+}

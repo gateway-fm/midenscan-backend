@@ -1,0 +1,31 @@
+query TransactionsTableQuery(
+    $first: Int!
+    $after: String
+    $input: TransactionsInput!
+) {
+    ...TransactionsTablePaginationFragment_transactions_2DAjA4
+}
+
+fragment TransactionsTablePaginationFragment_transactions_2DAjA4 on Query {
+    transactions(first: $first, after: $after, input: $input) {
+        edges {
+            node {
+                id
+                ...TransactionsTableRowFragment_transaction
+                __typename
+            }
+            cursor
+        }
+        pageInfo {
+            endCursor
+            hasNextPage
+        }
+    }
+}
+
+fragment TransactionsTableRowFragment_transaction on Transaction {
+    id
+    transaction_id
+    account_bech
+    block_number
+}

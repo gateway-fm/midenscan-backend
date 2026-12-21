@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {
+        "transaction": {
+          "type": "object",
+          "properties": {
+            "transaction_id": { "type": "string" },
+            "account_bech": { "type": "string" },
+            "block_number": { "type": "string" },
+            "id": { "type": "string" }
+          },
+          "required": ["transaction_id", "account_bech", "block_number", "id"]
+        }
+      },
+      "required": ["transaction"]
+    }
+  },
+  "required": ["data"]
+}

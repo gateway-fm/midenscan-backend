@@ -1,0 +1,3 @@
+package getNoteVerifiedScript
+
+const NoteVerifiedScriptNamespace = noteVerifiedScriptNamespace

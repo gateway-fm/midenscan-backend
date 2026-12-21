@@ -1,0 +1,19 @@
+query HomePageStatsSummaryOverviewStatsQuery {
+    overviewStats {
+        ...useHomePageStatsInfoFragment_overviewStats
+        ...HomePageStatsTPSItemFragment_overviewStats
+    }
+}
+
+fragment HomePageStatsTPSItemFragment_overviewStats on OverviewStats {
+    transactions_per_second
+}
+
+fragment useHomePageStatsInfoFragment_overviewStats on OverviewStats {
+    total_count_blocks
+    total_count_transactions
+    total_count_accounts
+    total_count_account_updates
+    total_count_notes
+    total_count_nullifiers
+}

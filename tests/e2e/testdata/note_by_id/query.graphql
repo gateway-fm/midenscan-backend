@@ -1,0 +1,28 @@
+query NotePageQuery($input: NoteInput!) {
+    note(input: $input) {
+        note_id
+        note_type
+        ...NotePageOverviewTabFragment_note
+        ...NotePageScriptTabFragment_note
+        id
+    }
+}
+
+fragment NotePageOverviewTabFragment_note on Note {
+    note_id
+    recipient
+    sender
+    note_type
+    note_tag
+    note_aux
+    nullifier
+    block_number
+    batch_index
+    note_index_in_batch
+    note_status
+}
+
+fragment NotePageScriptTabFragment_note on Note {
+    script_code
+    inputs
+}

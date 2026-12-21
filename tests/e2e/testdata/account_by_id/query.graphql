@@ -1,0 +1,54 @@
+query AccountPageQuery(
+    $input: AccountInput!
+) {
+    account(input: $input) {
+        account_bech
+        ...AccountPageOverviewTabFragment_account
+        ...AccountPageCodeTabFragment_account
+        ...AccountPageProcedureDigestsTabFragment_account
+        ...AccountPageStorageSlotTabFragment_account
+        id
+    }
+}
+
+fragment AccountPageCodeTabFragment_account on Account {
+    code
+    code_commitment
+    verified_components {
+        id
+        name
+        procedure_digests
+        timestamp
+        is_custom
+        package_id
+        package_type
+        package_digest
+        source
+    }
+}
+
+fragment AccountPageOverviewTabFragment_account on Account {
+    account_bech
+    account_id
+    account_type
+    deployed_at_block_number
+    latest_account_update {
+        final_state_commitment
+        block_number
+        id
+    }
+    verification {
+        status
+        covered_procedures
+        total_procedures
+        components
+    }
+}
+
+fragment AccountPageProcedureDigestsTabFragment_account on Account {
+    code_procedure_roots
+}
+
+fragment AccountPageStorageSlotTabFragment_account on Account {
+    account_bech
+}

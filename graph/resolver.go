@@ -1,0 +1,109 @@
+package graph
+
+import (
+	getAccount "github.com/gateway-fm/midenscan-backend/internal/usecase/get_account"
+	getAccountUpdate "github.com/gateway-fm/midenscan-backend/internal/usecase/get_account_update"
+	getBlock "github.com/gateway-fm/midenscan-backend/internal/usecase/get_block"
+	getFungibleFaucetAccount "github.com/gateway-fm/midenscan-backend/internal/usecase/get_fungible_faucet_account"
+	getNetworkStatus "github.com/gateway-fm/midenscan-backend/internal/usecase/get_network_status"
+	getNote "github.com/gateway-fm/midenscan-backend/internal/usecase/get_note"
+	getNoteTag "github.com/gateway-fm/midenscan-backend/internal/usecase/get_note_tag"
+	getNoteVerifiedScript "github.com/gateway-fm/midenscan-backend/internal/usecase/get_note_verified_script"
+	getNullifier "github.com/gateway-fm/midenscan-backend/internal/usecase/get_nullifier"
+	getOverviewStats "github.com/gateway-fm/midenscan-backend/internal/usecase/get_overview_stats"
+	getTransaction "github.com/gateway-fm/midenscan-backend/internal/usecase/get_transaction"
+	listAccountStorageSlotMaps "github.com/gateway-fm/midenscan-backend/internal/usecase/list_account_storage_slot_maps"
+	listAccountStorageSlots "github.com/gateway-fm/midenscan-backend/internal/usecase/list_account_storage_slots"
+	listAccountUpdates "github.com/gateway-fm/midenscan-backend/internal/usecase/list_account_updates"
+	listAccountVaultAssets "github.com/gateway-fm/midenscan-backend/internal/usecase/list_account_vault_assets"
+	listAccountVerifiedComponents "github.com/gateway-fm/midenscan-backend/internal/usecase/list_account_verified_components"
+	listAccounts "github.com/gateway-fm/midenscan-backend/internal/usecase/list_accounts"
+	listBlocks "github.com/gateway-fm/midenscan-backend/internal/usecase/list_blocks"
+	listNoteAssets "github.com/gateway-fm/midenscan-backend/internal/usecase/list_note_assets"
+	listNoteTags "github.com/gateway-fm/midenscan-backend/internal/usecase/list_note_tags"
+	listNotes "github.com/gateway-fm/midenscan-backend/internal/usecase/list_notes"
+	listNullifiers "github.com/gateway-fm/midenscan-backend/internal/usecase/list_nullifiers"
+	listTransactions "github.com/gateway-fm/midenscan-backend/internal/usecase/list_transactions"
+	"github.com/gateway-fm/midenscan-backend/internal/usecase/search"
+)
+
+type Resolver struct {
+	getAccountUseCase                    *getAccount.UseCase
+	getAccountUpdateUseCase              *getAccountUpdate.UseCase
+	getBlockUseCase                      *getBlock.UseCase
+	getNoteUseCase                       *getNote.UseCase
+	getNoteTagUseCase                    *getNoteTag.UseCase
+	getNullifierUseCase                  *getNullifier.UseCase
+	getTransactionUseCase                *getTransaction.UseCase
+	getFungibleFaucetAccountUseCase      *getFungibleFaucetAccount.UseCase
+	getOverviewStatsUseCase              *getOverviewStats.UseCase
+	getNoteVerifiedScriptUseCase         *getNoteVerifiedScript.UseCase
+	getNetworkStatusUseCase              *getNetworkStatus.UseCase
+	searchUseCase                        *search.UseCase
+	listAccountsUseCase                  *listAccounts.UseCase
+	listAccountUpdatesUseCase            *listAccountUpdates.UseCase
+	listBlocksUseCase                    *listBlocks.UseCase
+	listNotesUseCase                     *listNotes.UseCase
+	listNoteTagsUseCase                  *listNoteTags.UseCase
+	listNullifiersUseCase                *listNullifiers.UseCase
+	listTransactionsUseCase              *listTransactions.UseCase
+	listAccountStorageSlotsUseCase       *listAccountStorageSlots.UseCase
+	listAccountStorageSlotMapsUseCase    *listAccountStorageSlotMaps.UseCase
+	listAccountVaultAssetsUseCase        *listAccountVaultAssets.UseCase
+	listNoteAssetsUseCase                *listNoteAssets.UseCase
+	listAccountVerifiedComponentsUseCase *listAccountVerifiedComponents.UseCase
+}
+
+func NewResolver(
+	getAccountUC *getAccount.UseCase,
+	getAccountUpdateUC *getAccountUpdate.UseCase,
+	getBlockUC *getBlock.UseCase,
+	getNoteUC *getNote.UseCase,
+	getNoteTagUC *getNoteTag.UseCase,
+	getNullifierUC *getNullifier.UseCase,
+	getTransactionUC *getTransaction.UseCase,
+	getFungibleFaucetAccountUC *getFungibleFaucetAccount.UseCase,
+	getOverviewStatsUC *getOverviewStats.UseCase,
+	getNetworkStatusUC *getNetworkStatus.UseCase,
+	searchUC *search.UseCase,
+	listAccountsUC *listAccounts.UseCase,
+	listAccountUpdatesUC *listAccountUpdates.UseCase,
+	listBlocksUC *listBlocks.UseCase,
+	listNotesUC *listNotes.UseCase,
+	listNoteTagsUC *listNoteTags.UseCase,
+	listNullifiersUC *listNullifiers.UseCase,
+	listTransactionsUC *listTransactions.UseCase,
+	listAccountStorageSlotsUC *listAccountStorageSlots.UseCase,
+	listAccountStorageSlotMapsUC *listAccountStorageSlotMaps.UseCase,
+	listAccountVaultAssetsUC *listAccountVaultAssets.UseCase,
+	listNoteAssetsUC *listNoteAssets.UseCase,
+	listAccountVerifiedComponentsUC *listAccountVerifiedComponents.UseCase,
+	getNoteVerifiedScriptUC *getNoteVerifiedScript.UseCase,
+) *Resolver {
+	return &Resolver{
+		getAccountUseCase:                    getAccountUC,
+		getAccountUpdateUseCase:              getAccountUpdateUC,
+		getBlockUseCase:                      getBlockUC,
+		getNoteUseCase:                       getNoteUC,
+		getNoteTagUseCase:                    getNoteTagUC,
+		getNullifierUseCase:                  getNullifierUC,
+		getTransactionUseCase:                getTransactionUC,
+		getFungibleFaucetAccountUseCase:      getFungibleFaucetAccountUC,
+		getOverviewStatsUseCase:              getOverviewStatsUC,
+		getNoteVerifiedScriptUseCase:         getNoteVerifiedScriptUC,
+		getNetworkStatusUseCase:              getNetworkStatusUC,
+		searchUseCase:                        searchUC,
+		listAccountsUseCase:                  listAccountsUC,
+		listAccountUpdatesUseCase:            listAccountUpdatesUC,
+		listBlocksUseCase:                    listBlocksUC,
+		listNotesUseCase:                     listNotesUC,
+		listNoteTagsUseCase:                  listNoteTagsUC,
+		listNullifiersUseCase:                listNullifiersUC,
+		listTransactionsUseCase:              listTransactionsUC,
+		listAccountStorageSlotsUseCase:       listAccountStorageSlotsUC,
+		listAccountStorageSlotMapsUseCase:    listAccountStorageSlotMapsUC,
+		listAccountVaultAssetsUseCase:        listAccountVaultAssetsUC,
+		listNoteAssetsUseCase:                listNoteAssetsUC,
+		listAccountVerifiedComponentsUseCase: listAccountVerifiedComponentsUC,
+	}
+}

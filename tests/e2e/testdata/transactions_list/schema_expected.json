@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {
+        "overviewStats": {
+          "type": "object",
+          "properties": {
+            "total_count_blocks": { "type": "string" },
+            "total_count_transactions": { "type": "string" },
+            "total_count_accounts": { "type": "string" },
+            "total_count_account_updates": { "type": "string" },
+            "total_count_notes": { "type": "string" },
+            "total_count_nullifiers": { "type": "string" },
+            "transactions_per_second": { "type": "number" }
+          },
+          "required": [
+            "total_count_blocks",
+            "total_count_transactions",
+            "total_count_accounts",
+            "total_count_account_updates",
+            "total_count_notes",
+            "total_count_nullifiers",
+            "transactions_per_second"
+          ]
+        }
+      },
+      "required": ["overviewStats"]
+    }
+  },
+  "required": ["data"]
+}

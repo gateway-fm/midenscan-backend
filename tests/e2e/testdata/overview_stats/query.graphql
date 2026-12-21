@@ -1,0 +1,21 @@
+query TransactionsTableMiniQuery(
+    $first: Int!
+    $after: String
+    $input: TransactionsInput!
+) {
+    transactions(first: $first, after: $after, input: $input) {
+        edges {
+            node {
+                id
+                ...TransactionsTableMiniRowFragment_transaction
+            }
+        }
+    }
+}
+
+fragment TransactionsTableMiniRowFragment_transaction on Transaction {
+    id
+    transaction_id
+    account_bech
+    block_number
+}

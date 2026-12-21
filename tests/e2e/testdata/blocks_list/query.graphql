@@ -1,0 +1,20 @@
+query BlocksTableMiniQuery(
+    $first: Int!
+    $after: String
+    $input: BlocksInput!
+) {
+    blocks(first: $first, after: $after, input: $input) {
+        edges {
+            node {
+                id
+                ...BlocksTableMiniRowFragment_block
+            }
+        }
+    }
+}
+
+fragment BlocksTableMiniRowFragment_block on Block {
+    block_commitment
+    block_number
+    timestamp
+}
