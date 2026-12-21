@@ -6,7 +6,7 @@
 # golang.org/x/net, google.golang.org/grpc, jackc/pgproto3. Building postgres+file
 # drops those packages entirely and picks up the latest stdlib fixes. Bump
 # MIGRATE_VERSION deliberately when upgrading.
-FROM --platform=$BUILDPLATFORM golang:1.26.10-alpine AS migrate-builder
+FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine AS migrate-builder
 ARG MIGRATE_VERSION=v4.19.1
 ARG TARGETOS TARGETARCH
 # When cross-compiling, go install puts the binary under /go/bin/<os>_<arch>/

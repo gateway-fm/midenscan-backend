@@ -1,6 +1,6 @@
 # Builder stays on the build host's native arch and cross-compiles for
 # $TARGETARCH, so multi-arch (amd64/arm64) builds skip QEMU emulation.
-FROM --platform=$BUILDPLATFORM golang:1.26.10 AS base
+FROM --platform=$BUILDPLATFORM golang:1.26.12 AS base
 
 RUN apt-get update \
     && apt-get -y install make openssh-client ca-certificates && update-ca-certificates
