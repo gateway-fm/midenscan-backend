@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {
+        "blocks": {
+          "type": "object",
+          "properties": {
+            "edges": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "node": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string" },
+                      "block_commitment": { "type": "string" },
+                      "block_number": { "type": "string" },
+                      "timestamp": { "type": "string" }
+                    },
+                    "required": ["id", "block_commitment", "block_number", "timestamp"]
+                  }
+                },
+                "required": ["node"]
+              }
+            }
+          },
+          "required": ["edges"]
+        }
+      },
+      "required": ["blocks"]
+    }
+  },
+  "required": ["data"]
+}

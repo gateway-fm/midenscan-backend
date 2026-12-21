@@ -1,0 +1,81 @@
+{
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {
+        "account": {
+          "type": "object",
+          "properties": {
+            "account_bech": { "type": "string" },
+            "account_id": { "type": "string" },
+            "account_type": { "type": "string" },
+            "deployed_at_block_number": { "type": "string" },
+            "latest_account_update": {
+              "type": "object",
+              "properties": {
+                "final_state_commitment": { "type": "string" },
+                "block_number": { "type": "string" },
+                "id": { "type": "string" }
+              },
+              "required": ["final_state_commitment", "block_number", "id"]
+            },
+            "verification": {
+              "type": ["object", "null"],
+              "properties": {
+                "status": { "type": "string", "enum": ["VERIFIED", "PARTIAL", "UNVERIFIED", "UNKNOWN"] },
+                "covered_procedures": { "type": "integer" },
+                "total_procedures": { "type": "integer" },
+                "components": { "type": "array", "items": { "type": "string" } }
+              },
+              "required": ["status", "covered_procedures", "total_procedures", "components"]
+            },
+            "code": { "type": ["string", "null"] },
+            "code_commitment": { "type": ["string", "null"] },
+            "verified_components": {
+              "type": ["array", "null"],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string" },
+                  "name": { "type": "string" },
+                  "procedure_digests": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  },
+                  "timestamp": { "type": "string" },
+                  "is_custom": { "type": "boolean" },
+                  "package_id": { "type": ["string", "null"] },
+                  "package_type": { "type": ["string", "null"] },
+                  "package_digest": { "type": ["string", "null"] },
+                  "source": { "type": ["string", "null"] }
+                },
+                "required": ["id", "name", "procedure_digests", "timestamp", "is_custom", "package_id", "package_type", "package_digest", "source"]
+              }
+            },
+            "code_procedure_roots": {
+              "type": ["array", "null"],
+              "items": { "type": "string" }
+            },
+            "id": { "type": "string" }
+          },
+          "required": [
+            "account_bech",
+            "account_id",
+            "account_type",
+            "deployed_at_block_number",
+            "latest_account_update",
+            "verification",
+            "code",
+            "code_commitment",
+            "verified_components",
+            "code_procedure_roots",
+            "id"
+          ]
+        }
+      },
+      "required": ["account"]
+    }
+  },
+  "required": ["data"]
+}

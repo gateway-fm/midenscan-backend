@@ -1,0 +1,53 @@
+schema:
+  - api/schema.graphql
+
+exec:
+  filename: graph/generated.go
+  package: graph
+
+model:
+  filename: graph/models_gen.go
+  package: graph
+
+resolver:
+  layout: follow-schema
+  dir: graph
+  package: graph
+
+models:
+  JSON:
+    model: github.com/99designs/gqlgen/graphql.Any
+  Account:
+    fields:
+      latest_account_update:
+        resolver: true
+      verified_components:
+        resolver: true
+      verification:
+        resolver: true
+  Note:
+    fields:
+      verified_note:
+        resolver: true
+      verification:
+        resolver: true
+  Nullifier:
+    fields:
+      note:
+        resolver: true
+  AccountVaultAsset:
+    fields:
+      fungible_faucet_account:
+        resolver: true
+      faucet_account_bech:
+        resolver: true
+  AccountUpdate:
+    fields:
+      account:
+        resolver: true
+  NoteAsset:
+    fields:
+      fungible_faucet_account:
+        resolver: true
+      faucet_account_bech:
+        resolver: true

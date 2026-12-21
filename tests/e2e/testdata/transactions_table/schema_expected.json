@@ -1,0 +1,47 @@
+{
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {
+        "transactions": {
+          "type": "object",
+          "properties": {
+            "edges": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "node": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string" },
+                      "transaction_id": { "type": "string" },
+                      "account_bech": { "type": "string" },
+                      "block_number": { "type": "string" },
+                      "__typename": { "type": "string" }
+                    },
+                    "required": ["id", "transaction_id", "account_bech", "block_number", "__typename"]
+                  },
+                  "cursor": { "type": "string" }
+                },
+                "required": ["node", "cursor"]
+              }
+            },
+            "pageInfo": {
+              "type": "object",
+              "properties": {
+                "endCursor": { "type": ["string", "null"] },
+                "hasNextPage": { "type": "boolean" }
+              },
+              "required": ["endCursor", "hasNextPage"]
+            }
+          },
+          "required": ["edges", "pageInfo"]
+        }
+      },
+      "required": ["transactions"]
+    }
+  },
+  "required": ["data"]
+}

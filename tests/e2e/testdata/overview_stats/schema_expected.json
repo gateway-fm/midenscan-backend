@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {
+        "transactions": {
+          "type": "object",
+          "properties": {
+            "edges": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "node": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string" },
+                      "transaction_id": { "type": "string" },
+                      "account_bech": { "type": "string" },
+                      "block_number": { "type": "string" }
+                    },
+                    "required": ["id", "transaction_id", "account_bech", "block_number"]
+                  }
+                },
+                "required": ["node"]
+              }
+            }
+          },
+          "required": ["edges"]
+        }
+      },
+      "required": ["transactions"]
+    }
+  },
+  "required": ["data"]
+}

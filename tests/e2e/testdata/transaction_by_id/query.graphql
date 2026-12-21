@@ -1,0 +1,15 @@
+query TransactionPageQuery(
+    $input: TransactionInput!
+) {
+    transaction(input: $input) {
+        transaction_id
+        ...TransactionPageOverviewTabFragment_transaction
+        id
+    }
+}
+
+fragment TransactionPageOverviewTabFragment_transaction on Transaction {
+    transaction_id
+    account_bech
+    block_number
+}

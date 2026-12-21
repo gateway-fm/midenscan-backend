@@ -1,0 +1,48 @@
+{
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {
+        "blocks": {
+          "type": "object",
+          "properties": {
+            "edges": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "node": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string" },
+                      "block_commitment": { "type": "string" },
+                      "block_number": { "type": "string" },
+                      "timestamp": { "type": "string" },
+                      "number_of_transactions": { "type": "string" },
+                      "__typename": { "type": "string" }
+                    },
+                    "required": ["id", "block_commitment", "block_number", "timestamp", "number_of_transactions", "__typename"]
+                  },
+                  "cursor": { "type": "string" }
+                },
+                "required": ["node", "cursor"]
+              }
+            },
+            "pageInfo": {
+              "type": "object",
+              "properties": {
+                "endCursor": { "type": ["string", "null"] },
+                "hasNextPage": { "type": "boolean" }
+              },
+              "required": ["endCursor", "hasNextPage"]
+            }
+          },
+          "required": ["edges", "pageInfo"]
+        }
+      },
+      "required": ["blocks"]
+    }
+  },
+  "required": ["data"]
+}

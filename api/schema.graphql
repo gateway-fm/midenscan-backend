@@ -1,0 +1,558 @@
+scalar BigIntNumber
+scalar BigIntStringScalar
+scalar DigestString
+scalar AccountIdString
+scalar AccountPrefixString
+scalar NoteInputsScalar
+scalar JSON
+
+enum MidenAccountType {
+  Private
+  Public
+}
+
+enum MidenAccountStorageSlotType {
+  Value
+  Map
+}
+
+enum MidenNoteType {
+  Private
+  Public
+}
+
+enum OrderBy {
+  asc
+  desc
+}
+
+enum BlocksSortBy {
+  timestamp
+}
+
+enum AccountsSortBy {
+  deployed_at_timestamp
+}
+
+enum TransactionsSortBy {
+  timestamp
+}
+
+enum AccountUpdatesSortBy {
+  timestamp
+}
+
+enum NoteTagsSortBy {
+  number_of_notes
+}
+
+enum NotesSortBy {
+  timestamp
+}
+
+enum NullifiersSortBy {
+  timestamp
+}
+
+enum NoteAssetsSortBy {
+  faucet_id_prefix
+}
+
+enum AccountVaultAssetsSortBy {
+  faucet_id_prefix
+}
+
+enum AccountStorageSlotsSortBy {
+  slot_index
+}
+
+enum AccountStorageSlotMapsSortBy {
+  key
+}
+
+type Account {
+  id: ID!
+  account_bech: String!
+  account_id: AccountIdString!
+  account_id_prefix: AccountPrefixString!
+  account_type: MidenAccountType
+  code: String
+  code_size: BigIntNumber!
+  code_procedure_roots: [String!]
+  deployed_at_block_number: BigIntNumber!
+  latest_account_update: AccountUpdate!
+  code_commitment: DigestString
+  verification: AccountVerification
+  verified_components: [AccountVerifiedComponent!]
+}
+
+type AccountVerifiedComponent {
+  id: ID!
+  name: String!
+  procedure_digests: [String!]!
+  timestamp: BigIntNumber!
+  is_custom: Boolean!
+  package_id: String
+  package_type: String
+  package_digest: DigestString
+  source: String
+}
+
+enum VerificationStatus {
+  VERIFIED
+  PARTIAL
+  UNVERIFIED
+  UNKNOWN
+}
+
+type AccountVerification {
+  status: VerificationStatus!
+  covered_procedures: Int!
+  total_procedures: Int!
+  components: [String!]!
+}
+
+type AccountStorageSlot {
+  id: ID!
+  account_storage_slot_id: String!
+  account_bech: String!
+  account_storage_slot_type: MidenAccountStorageSlotType!
+  map_items_count: BigIntStringScalar!
+  last_updated_at_block_number: BigIntNumber!
+  slot_index: String!
+  value: DigestString!
+  decoded_value: JSON
+}
+
+type AccountStorageSlotMap {
+  id: ID!
+  account_storage_slot_map_id: String!
+  account_bech: String!
+  key: DigestString!
+  last_updated_at_block_number: BigIntNumber!
+  slot_index: String!
+  value: DigestString!
+  decoded_value: JSON
+}
+
+type AccountUpdate {
+  id: ID!
+  account_update_id: String!
+  account_bech: String!
+  final_state_commitment: DigestString!
+  nonce_delta: BigIntNumber
+  block_number: BigIntNumber!
+  account: Account!
+}
+
+type AccountVaultAsset {
+  id: ID!
+  account_vault_asset_id: String!
+  account_bech: String!
+  faucet_id_prefix: AccountPrefixString!
+  faucet_account_bech: String
+  amount: BigIntNumber!
+  fungible_faucet_account: FungibleFaucetAccount
+}
+
+type Block {
+  id: ID!
+  block_commitment: DigestString!
+  block_number: BigIntNumber!
+  version: BigIntNumber!
+  timestamp: BigIntNumber!
+  chain_commitment: DigestString!
+  account_root: DigestString!
+  nullifier_root: DigestString!
+  note_root: DigestString!
+  tx_commitment: DigestString!
+  proof_commitment: DigestString!
+  sub_commitment: DigestString!
+  number_of_transactions: BigIntNumber!
+  number_of_account_updates: Int!
+  number_of_notes: Int!
+  number_of_nullifiers: Int!
+}
+
+type FungibleFaucetAccount {
+  id: ID!
+  account_bech: String!
+  faucet_id_prefix: AccountPrefixString!
+  symbol: String
+  decimals: Int
+  max_supply: BigIntStringScalar
+}
+
+type Note {
+  id: ID!
+  note_id: DigestString!
+  recipient: DigestString
+  sender: String!
+  note_type: MidenNoteType!
+  note_tag: BigIntNumber!
+  nullifier: DigestString
+  script_code: String
+  inputs: NoteInputsScalar
+  block_number: BigIntNumber!
+  batch_index: Int!
+  note_index_in_batch: Int!
+  leaf_index: Int!
+  note_status: MidenNoteStatus!
+  attachments: [NoteAttachment!]!
+  verified_note: NoteVerifiedScript
+  verification: NoteVerification
+}
+
+type NoteAttachment {
+  id: ID!
+  note_id: DigestString!
+  position: Int!
+  scheme: Int!
+  content: String
+}
+
+type NoteVerifiedScript {
+  id: ID!
+  name: String!
+  script_root: DigestString!
+  timestamp: BigIntNumber!
+  is_custom: Boolean!
+  type: String!
+  package_id: String
+  package_type: String
+  package_digest: DigestString
+  source: String
+}
+
+type NoteVerification {
+  status: VerificationStatus!
+  name: String
+  is_custom: Boolean
+}
+
+enum MidenNoteStatus {
+  COMMITTED
+  CONSUMED
+  UNKNOWN
+}
+
+type NoteAsset {
+  id: ID!
+  note_asset_id: String!
+  note_id: DigestString!
+  faucet_id_prefix: AccountPrefixString!
+  faucet_account_bech: String
+  amount: BigIntNumber!
+  fungible_faucet_account: FungibleFaucetAccount
+}
+
+type NoteTag {
+  id: ID!
+  note_tag: BigIntNumber!
+  number_of_notes: BigIntNumber!
+}
+
+type Nullifier {
+  id: ID!
+  nullifier: DigestString!
+  block_number: BigIntNumber!
+  note: Note
+}
+
+type Transaction {
+  id: ID!
+  transaction_id: DigestString!
+  account_bech: String!
+  block_number: BigIntNumber!
+}
+
+type OverviewStats {
+  total_count_blocks: BigIntStringScalar!
+  total_count_transactions: BigIntStringScalar!
+  total_count_accounts: BigIntStringScalar!
+  total_count_account_updates: BigIntStringScalar!
+  total_count_notes: BigIntStringScalar!
+  total_count_nullifiers: BigIntStringScalar!
+  transactions_per_second: Float!
+}
+
+type NetworkServiceStatus {
+  name: String!
+  status: String!
+  last_checked: BigIntNumber!
+}
+
+type RpcStatus {
+  version: String!
+  chain_tip: BigIntNumber!
+}
+
+type NetworkStatus {
+  services: [NetworkServiceStatus!]!
+  rpc: RpcStatus!
+  last_updated: BigIntNumber!
+  status: String!
+  dashboard_url: String!
+}
+
+# Connections
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+}
+
+type AccountEdge {
+  cursor: String!
+  node: Account!
+}
+
+type AccountConnection {
+  edges: [AccountEdge!]!
+  pageInfo: PageInfo!
+}
+
+type AccountStorageSlotEdge {
+  cursor: String!
+  node: AccountStorageSlot!
+}
+
+type AccountStorageSlotConnection {
+  edges: [AccountStorageSlotEdge!]!
+  pageInfo: PageInfo!
+}
+
+type AccountStorageSlotMapEdge {
+  cursor: String!
+  node: AccountStorageSlotMap!
+}
+
+type AccountStorageSlotMapConnection {
+  edges: [AccountStorageSlotMapEdge!]!
+  pageInfo: PageInfo!
+}
+
+type AccountUpdateEdge {
+  cursor: String!
+  node: AccountUpdate!
+}
+
+type AccountUpdateConnection {
+  edges: [AccountUpdateEdge!]!
+  pageInfo: PageInfo!
+}
+
+type AccountVaultAssetEdge {
+  cursor: String!
+  node: AccountVaultAsset!
+}
+
+type AccountVaultAssetConnection {
+  edges: [AccountVaultAssetEdge!]!
+  pageInfo: PageInfo!
+}
+
+type BlockEdge {
+  cursor: String!
+  node: Block!
+}
+
+type BlockConnection {
+  edges: [BlockEdge!]!
+  pageInfo: PageInfo!
+}
+
+type NoteEdge {
+  cursor: String!
+  node: Note!
+}
+
+type NoteConnection {
+  edges: [NoteEdge!]!
+  pageInfo: PageInfo!
+}
+
+type NoteAssetEdge {
+  cursor: String!
+  node: NoteAsset!
+}
+
+type NoteAssetConnection {
+  edges: [NoteAssetEdge!]!
+  pageInfo: PageInfo!
+}
+
+type NoteTagEdge {
+  cursor: String!
+  node: NoteTag!
+}
+
+type NoteTagConnection {
+  edges: [NoteTagEdge!]!
+  pageInfo: PageInfo!
+}
+
+type NullifierEdge {
+  cursor: String!
+  node: Nullifier!
+}
+
+type NullifierConnection {
+  edges: [NullifierEdge!]!
+  pageInfo: PageInfo!
+}
+
+type TransactionEdge {
+  cursor: String!
+  node: Transaction!
+}
+
+type TransactionConnection {
+  edges: [TransactionEdge!]!
+  pageInfo: PageInfo!
+}
+
+# Inputs (matching original)
+input AccountInput {
+  account_identifier: String!
+}
+
+input AccountsInput {
+  order_by: OrderBy!
+  sort_by: AccountsSortBy!
+}
+
+input AccountStorageSlotsInput {
+  account_bech: String!
+}
+
+input AccountStorageSlotMapsInput {
+  account_bech: String!
+  slot_index: String!
+}
+
+input AccountUpdateInput {
+  account_update_id: String!
+}
+
+input AccountUpdatesInput {
+  account_bech: String
+  block_number: BigIntNumber
+  order_by: OrderBy!
+  sort_by: AccountUpdatesSortBy!
+}
+
+input AccountVaultAssetsInput {
+  account_bech: String!
+}
+
+input BlockInput {
+  block_identifier: String!
+}
+
+input BlocksInput {
+  order_by: OrderBy!
+  sort_by: BlocksSortBy!
+}
+
+input FungibleFaucetAccountInput {
+  faucet_id_prefix: AccountPrefixString!
+}
+
+input NoteInput {
+  note_id: DigestString!
+}
+
+input NotesInput {
+  block_number: BigIntNumber
+  sender: String
+  note_tag: BigIntNumber
+  order_by: OrderBy!
+  sort_by: NotesSortBy!
+}
+
+input NoteAssetsInput {
+  note_id: DigestString!
+}
+
+input NoteTagInput {
+  note_tag: BigIntNumber!
+}
+
+input NoteTagsInput {
+  order_by: OrderBy!
+  sort_by: NoteTagsSortBy!
+}
+
+input NullifierInput {
+  nullifier: DigestString!
+}
+
+input NullifiersInput {
+  block_number: BigIntNumber
+  order_by: OrderBy!
+  sort_by: NullifiersSortBy!
+}
+
+input TransactionInput {
+  transaction_id: DigestString!
+}
+
+input TransactionsInput {
+  account_bech: String
+  block_number: BigIntNumber
+  order_by: OrderBy!
+  sort_by: TransactionsSortBy!
+}
+
+input SearchInput {
+  filter: String!
+}
+
+type SearchResult {
+  account: Account
+  block: Block
+  note: Note
+  note_tag: NoteTag
+  nullifier: Nullifier
+  transaction: Transaction
+}
+
+type Query {
+  account(input: AccountInput!): Account!
+  accounts(after: String, before: String, first: Int, last: Int, input: AccountsInput!): AccountConnection!
+
+  accountStorageSlots(after: String, before: String, first: Int, last: Int, input: AccountStorageSlotsInput!): AccountStorageSlotConnection!
+
+  accountStorageSlotMaps(after: String, before: String, first: Int, last: Int, input: AccountStorageSlotMapsInput!): AccountStorageSlotMapConnection!
+
+  accountUpdate(input: AccountUpdateInput!): AccountUpdate!
+  accountUpdates(after: String, before: String, first: Int, last: Int, input: AccountUpdatesInput!): AccountUpdateConnection!
+
+  accountVaultAssets(after: String, before: String, first: Int, last: Int, input: AccountVaultAssetsInput!): AccountVaultAssetConnection!
+
+  block(input: BlockInput!): Block!
+  blocks(after: String, before: String, first: Int, last: Int, input: BlocksInput!): BlockConnection!
+
+  fungibleFaucetAccount(input: FungibleFaucetAccountInput!): FungibleFaucetAccount!
+
+  note(input: NoteInput!): Note!
+  notes(after: String, before: String, first: Int, last: Int, input: NotesInput!): NoteConnection!
+
+  noteAssets(after: String, before: String, first: Int, last: Int, input: NoteAssetsInput!): NoteAssetConnection!
+
+  noteTag(input: NoteTagInput!): NoteTag!
+  noteTags(after: String, before: String, first: Int, last: Int, input: NoteTagsInput!): NoteTagConnection!
+
+  nullifier(input: NullifierInput!): Nullifier!
+  nullifiers(after: String, before: String, first: Int, last: Int, input: NullifiersInput!): NullifierConnection!
+
+  transaction(input: TransactionInput!): Transaction!
+  transactions(after: String, before: String, first: Int, last: Int, input: TransactionsInput!): TransactionConnection!
+
+  search(input: SearchInput!): SearchResult!
+  overviewStats: OverviewStats!
+
+  networkStatus: NetworkStatus!
+}

@@ -1,0 +1,32 @@
+query BlocksTableQuery(
+    $first: Int!
+    $after: String
+    $input: BlocksInput!
+) {
+    ...BlocksTablePaginationFragment_blocks_2DAjA4
+}
+
+fragment BlocksTablePaginationFragment_blocks_2DAjA4 on Query {
+    blocks(first: $first, after: $after, input: $input) {
+        edges {
+            node {
+                id
+                ...BlocksTableRowFragment_block
+                __typename
+            }
+            cursor
+        }
+        pageInfo {
+            endCursor
+            hasNextPage
+        }
+    }
+}
+
+fragment BlocksTableRowFragment_block on Block {
+    id
+    block_commitment
+    block_number
+    timestamp
+    number_of_transactions
+}
