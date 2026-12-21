@@ -10,7 +10,7 @@ to reproduce, and the impact you believe it has.
 
 ## What to expect
 
-- We acknowledge reports within **5 business days**.
+- We handle reports on a **best-effort** basis; there is no guaranteed response time.
 - We keep you informed while we investigate and fix the issue.
 - We credit reporters in the fix's release notes unless they prefer otherwise.
 
