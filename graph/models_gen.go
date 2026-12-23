@@ -445,14 +445,15 @@ type TransactionInput struct {
 
 type TransactionInputNote struct {
 	Nullifier string `json:"nullifier"`
-	// The consumed note. Null when its nullifier can't be linked to a note, because the note is private
-	// or was erased (created and consumed in the same batch).
+	// Whether the note was created and consumed in the same block, so it was never stored on chain.
+	Erased bool `json:"erased"`
+	// The consumed note. Null when it is private or erased.
 	Note *Note `json:"note,omitempty"`
 }
 
 type TransactionOutputNote struct {
 	NoteID string `json:"note_id"`
-	// The created note. Null when it was erased (created and consumed in the same batch).
+	// The created note. Null when it was erased: created and consumed in the same block.
 	Note *Note `json:"note,omitempty"`
 }
 

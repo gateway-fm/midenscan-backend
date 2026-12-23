@@ -273,8 +273,11 @@ type Transaction {
 type TransactionInputNote {
   nullifier: DigestString!
   """
-  The consumed note. Null when its nullifier can't be linked to a note, because the note is private
-  or was erased (created and consumed in the same batch).
+  Whether the note was created and consumed in the same block, so it was never stored on chain.
+  """
+  erased: Boolean!
+  """
+  The consumed note. Null when it is private or erased.
   """
   note: Note
 }
@@ -282,7 +285,7 @@ type TransactionInputNote {
 type TransactionOutputNote {
   note_id: DigestString!
   """
-  The created note. Null when it was erased (created and consumed in the same batch).
+  The created note. Null when it was erased: created and consumed in the same block.
   """
   note: Note
 }

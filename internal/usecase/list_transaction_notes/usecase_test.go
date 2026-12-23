@@ -15,69 +15,75 @@ import (
 var (
 	digestA = []byte("a")
 	digestB = []byte("b")
+	digestC = []byte("c")
 )
 
-// fakeRepository returns notes in the order given, which differs from the order of the digests.
 type fakeRepository struct {
-	digests [][]byte
-	notes   []*dao.NoteDAO
+	inputNotes    []*dao.TransactionInputNoteDAO
+	outputNoteIDs [][]byte
+}
+
+func (r *fakeRepository) ListTransactionInputNotes(context.Context, []byte) ([]*dao.TransactionInputNoteDAO, error) {
+	return r.inputNotes, nil
+}
+
+func (r *fakeRepository) ListTransactionOutputNoteIDs(context.Context, []byte) ([][]byte, error) {
+	return r.outputNoteIDs, nil
+}
+
+type fakeListNotes struct {
+	notes   []*models.Note
 	filters *storage.NoteFilters
 	limit   int
 }
 
-func (r *fakeRepository) ListTransactionInputNullifiers(context.Context, []byte) ([][]byte, error) {
-	return r.digests, nil
-}
-
-func (r *fakeRepository) ListTransactionOutputNoteIDs(context.Context, []byte) ([][]byte, error) {
-	return r.digests, nil
-}
-
-func (r *fakeRepository) ListNotes(_ context.Context, filters storage.NoteFilters, limit, _ int) ([]*dao.NoteDAO, error) {
-	r.filters = &filters
-	r.limit = limit
-	return r.notes, nil
+func (l *fakeListNotes) ListNotes(_ context.Context, filters storage.NoteFilters, limit, _ int) ([]*models.Note, error) {
+	l.filters = &filters
+	l.limit = limit
+	return l.notes, nil
 }
 
 func TestListInputNotes(t *testing.T) {
-	repo := &fakeRepository{
-		digests: [][]byte{digestA, digestB},
-		notes:   []*dao.NoteDAO{{NoteID: []byte("note"), Nullifier: &digestB, InternalTime: "0"}},
-	}
+	repo := &fakeRepository{inputNotes: []*dao.TransactionInputNoteDAO{
+		{Nullifier: digestA, Erased: true},
+		{Nullifier: digestB},
+		{Nullifier: digestC},
+	}}
+	note := &models.Note{NoteID: []byte("note"), Nullifier: &digestC}
+	notes := &fakeListNotes{notes: []*models.Note{note}}
 
-	got, err := listTransactionNotes.New(repo, nil, nil).ListInputNotes(t.Context(), nil)
+	got, err := listTransactionNotes.New(repo, notes, nil, nil).ListInputNotes(t.Context(), nil)
 
 	require.NoError(t, err)
-	require.Equal(t, repo.digests, repo.filters.Nullifiers)
-	require.Equal(t, 2, repo.limit)
-	require.Len(t, got, 2)
-	require.Equal(t, digestA, got[0].Nullifier)
-	require.Nil(t, got[0].Note, "private note")
-	require.Equal(t, digestB, got[1].Nullifier)
-	require.Equal(t, []byte("note"), got[1].Note.NoteID)
+	require.Equal(t, [][]byte{digestA, digestB, digestC}, notes.filters.Nullifiers)
+	require.Equal(t, 3, notes.limit)
+	require.Equal(t, []*models.TransactionInputNote{
+		{Nullifier: digestA, Erased: true},
+		{Nullifier: digestB},
+		{Nullifier: digestC, Note: note},
+	}, got)
+	require.Equal(t, models.NoteStatusConsumed, note.NoteStatus)
 }
 
 func TestListOutputNotes(t *testing.T) {
-	repo := &fakeRepository{
-		digests: [][]byte{digestA, digestB},
-		notes:   []*dao.NoteDAO{{NoteID: digestB, NoteType: "Private", InternalTime: "0"}},
-	}
+	repo := &fakeRepository{outputNoteIDs: [][]byte{digestA, digestB}}
+	note := &models.Note{NoteID: digestB}
+	notes := &fakeListNotes{notes: []*models.Note{note}}
 
-	got, err := listTransactionNotes.New(repo, nil, nil).ListOutputNotes(t.Context(), nil)
+	got, err := listTransactionNotes.New(repo, notes, nil, nil).ListOutputNotes(t.Context(), nil)
 
 	require.NoError(t, err)
-	require.Equal(t, repo.digests, repo.filters.NoteIDs)
-	require.Equal(t, 2, repo.limit)
-	require.Len(t, got, 2)
-	require.Equal(t, digestA, got[0].NoteID)
-	require.Nil(t, got[0].Note, "erased note")
-	require.Equal(t, digestB, got[1].NoteID)
-	require.Equal(t, models.NoteType("Private"), got[1].Note.NoteType)
+	require.Equal(t, [][]byte{digestA, digestB}, notes.filters.NoteIDs)
+	require.Equal(t, 2, notes.limit)
+	require.Equal(t, []*models.TransactionOutputNote{
+		{NoteID: digestA},
+		{NoteID: digestB, Note: note},
+	}, got)
 }
 
 func TestTransactionWithoutNotesSkipsNoteLookup(t *testing.T) {
-	repo := &fakeRepository{}
-	uc := listTransactionNotes.New(repo, nil, nil)
+	notes := &fakeListNotes{}
+	uc := listTransactionNotes.New(&fakeRepository{}, notes, nil, nil)
 
 	inputs, err := uc.ListInputNotes(t.Context(), nil)
 	require.NoError(t, err)
@@ -86,5 +92,5 @@ func TestTransactionWithoutNotesSkipsNoteLookup(t *testing.T) {
 	outputs, err := uc.ListOutputNotes(t.Context(), nil)
 	require.NoError(t, err)
 	require.Empty(t, outputs)
-	require.Nil(t, repo.filters)
+	require.Nil(t, notes.filters)
 }

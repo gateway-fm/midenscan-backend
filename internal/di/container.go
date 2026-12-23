@@ -389,6 +389,7 @@ func (c *Container) getListTransactionNotesUseCase() *listTransactionNotesUC.Use
 	return get(&c.listTransactionNotesUseCase, func() *listTransactionNotesUC.UseCase {
 		return listTransactionNotesUC.New(
 			c.getRepository(),
+			c.getListNotesUseCase(),
 			c.GetLogger(),
 			c.getMetricsRegistry(),
 		)

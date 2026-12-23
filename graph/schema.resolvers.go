@@ -1008,7 +1008,7 @@ func (r *transactionResolver) InputNotes(ctx context.Context, obj *Transaction) 
 	}
 	result := make([]*TransactionInputNote, len(notes))
 	for i, note := range notes {
-		result[i] = &TransactionInputNote{Nullifier: hexEncode(note.Nullifier)}
+		result[i] = &TransactionInputNote{Nullifier: hexEncode(note.Nullifier), Erased: note.Erased}
 		if note.Note != nil {
 			result[i].Note = noteModelToGraphQL(note.Note)
 		}

@@ -380,7 +380,8 @@ const queryGetBlock = `
 		sub_commitment,
 		number_of_transactions
 	FROM block
-	WHERE block_number::text = $1 OR encode(block_commitment, 'hex') = $1
+	WHERE block_number = CASE WHEN $1::text ~ '^[0-9]{1,18}$' THEN $1::text::bigint END
+		OR block_commitment = CASE WHEN $1::text ~ '^[0-9a-f]{64}$' THEN decode($1::text, 'hex') END
 `
 
 func (r *Repository) GetBlock(ctx context.Context, blockIdentifier string) (*dao.BlockDAO, error) {
@@ -771,15 +772,26 @@ func (r *Repository) GetTransaction(ctx context.Context, transactionID []byte) (
 	return &d, nil
 }
 
-const queryListTransactionInputNullifiers = `
-	SELECT nullifier
-	FROM transaction_input_note
+// The nullifier of an erased note is never included in a block.
+const queryListTransactionInputNotes = `
+	SELECT
+		nullifier,
+		NOT EXISTS (SELECT 1 FROM nullifier n WHERE n.nullifier = i.nullifier) AS erased
+	FROM transaction_input_note i
 	WHERE transaction_id = $1
 	ORDER BY nullifier
 `
 
-func (r *Repository) ListTransactionInputNullifiers(ctx context.Context, transactionID []byte) ([][]byte, error) {
-	return r.listDigests(ctx, queryListTransactionInputNullifiers, transactionID)
+func (r *Repository) ListTransactionInputNotes(ctx context.Context, transactionID []byte) ([]*dao.TransactionInputNoteDAO, error) {
+	rows, err := r.pool.Query(ctx, queryListTransactionInputNotes, transactionID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list transaction input notes: %w", err)
+	}
+	inputNotes, err := pgx.CollectRows(rows, pgx.RowToAddrOfStructByPos[dao.TransactionInputNoteDAO])
+	if err != nil {
+		return nil, fmt.Errorf("failed to scan transaction input notes: %w", err)
+	}
+	return inputNotes, nil
 }
 
 const queryListTransactionOutputNoteIDs = `
@@ -790,19 +802,15 @@ const queryListTransactionOutputNoteIDs = `
 `
 
 func (r *Repository) ListTransactionOutputNoteIDs(ctx context.Context, transactionID []byte) ([][]byte, error) {
-	return r.listDigests(ctx, queryListTransactionOutputNoteIDs, transactionID)
-}
-
-func (r *Repository) listDigests(ctx context.Context, query string, transactionID []byte) ([][]byte, error) {
-	rows, err := r.pool.Query(ctx, query, transactionID)
+	rows, err := r.pool.Query(ctx, queryListTransactionOutputNoteIDs, transactionID)
 	if err != nil {
-		return nil, fmt.Errorf("failed to list transaction notes: %w", err)
+		return nil, fmt.Errorf("failed to list transaction output notes: %w", err)
 	}
-	digests, err := pgx.CollectRows(rows, pgx.RowTo[[]byte])
+	noteIDs, err := pgx.CollectRows(rows, pgx.RowTo[[]byte])
 	if err != nil {
-		return nil, fmt.Errorf("failed to scan transaction notes: %w", err)
+		return nil, fmt.Errorf("failed to scan transaction output notes: %w", err)
 	}
-	return digests, nil
+	return noteIDs, nil
 }
 
 const queryListTransactionsBase = `

@@ -409,6 +409,7 @@ type ComplexityRoot struct {
 	}
 
 	TransactionInputNote struct {
+		Erased    func(childComplexity int) int
 		Note      func(childComplexity int) int
 		Nullifier func(childComplexity int) int
 	}
@@ -2010,6 +2011,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.TransactionEdge.Node(childComplexity), true
 
+	case "TransactionInputNote.erased":
+		if e.ComplexityRoot.TransactionInputNote.Erased == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TransactionInputNote.Erased(childComplexity), true
 	case "TransactionInputNote.note":
 		if e.ComplexityRoot.TransactionInputNote.Note == nil {
 			break
@@ -2399,8 +2406,11 @@ type Transaction {
 type TransactionInputNote {
   nullifier: DigestString!
   """
-  The consumed note. Null when its nullifier can't be linked to a note, because the note is private
-  or was erased (created and consumed in the same batch).
+  Whether the note was created and consumed in the same block, so it was never stored on chain.
+  """
+  erased: Boolean!
+  """
+  The consumed note. Null when it is private or erased.
   """
   note: Note
 }
@@ -2408,7 +2418,7 @@ type TransactionInputNote {
 type TransactionOutputNote {
   note_id: DigestString!
   """
-  The created note. Null when it was erased (created and consumed in the same batch).
+  The created note. Null when it was erased: created and consumed in the same block.
   """
   note: Note
 }
@@ -3399,6 +3409,8 @@ func (ec *executionContext) childFields_TransactionInputNote(ctx context.Context
 	switch field.Name {
 	case "nullifier":
 		return ec.fieldContext_TransactionInputNote_nullifier(ctx, field)
+	case "erased":
+		return ec.fieldContext_TransactionInputNote_erased(ctx, field)
 	case "note":
 		return ec.fieldContext_TransactionInputNote_note(ctx, field)
 	}
@@ -10531,6 +10543,29 @@ func (ec *executionContext) fieldContext_TransactionInputNote_nullifier(_ contex
 	return graphql.NewScalarFieldContext("TransactionInputNote", field, false, false, errors.New("field of type DigestString does not have child fields"))
 }
 
+func (ec *executionContext) _TransactionInputNote_erased(ctx context.Context, field graphql.CollectedField, obj *TransactionInputNote) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TransactionInputNote_erased(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Erased, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TransactionInputNote_erased(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TransactionInputNote", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
 func (ec *executionContext) _TransactionInputNote_note(ctx context.Context, field graphql.CollectedField, obj *TransactionInputNote) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -15817,6 +15852,11 @@ func (ec *executionContext) _TransactionInputNote(ctx context.Context, sel ast.S
 			out.Values[i] = graphql.MarshalString("TransactionInputNote")
 		case "nullifier":
 			out.Values[i] = ec._TransactionInputNote_nullifier(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "erased":
+			out.Values[i] = ec._TransactionInputNote_erased(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
