@@ -419,10 +419,14 @@ type SearchResult struct {
 }
 
 type Transaction struct {
-	ID            string `json:"id"`
-	TransactionID string `json:"transaction_id"`
-	AccountBech   string `json:"account_bech"`
-	BlockNumber   string `json:"block_number"`
+	ID               string                   `json:"id"`
+	TransactionID    string                   `json:"transaction_id"`
+	AccountBech      string                   `json:"account_bech"`
+	BlockNumber      string                   `json:"block_number"`
+	TransactionIndex int                      `json:"transaction_index"`
+	Block            *Block                   `json:"block"`
+	InputNotes       []*TransactionInputNote  `json:"input_notes"`
+	OutputNotes      []*TransactionOutputNote `json:"output_notes"`
 }
 
 type TransactionConnection struct {
@@ -437,6 +441,20 @@ type TransactionEdge struct {
 
 type TransactionInput struct {
 	TransactionID string `json:"transaction_id"`
+}
+
+type TransactionInputNote struct {
+	Nullifier string `json:"nullifier"`
+	// Whether the note was created and consumed in the same block, so it was never stored on chain.
+	Erased bool `json:"erased"`
+	// The consumed note. Null when it is private or erased.
+	Note *Note `json:"note,omitempty"`
+}
+
+type TransactionOutputNote struct {
+	NoteID string `json:"note_id"`
+	// The created note. Null when it was erased: created and consumed in the same block.
+	Note *Note `json:"note,omitempty"`
 }
 
 type TransactionsInput struct {

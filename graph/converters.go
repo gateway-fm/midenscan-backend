@@ -39,6 +39,17 @@ func blockModelToGraphQL(block *models.Block) *Block {
 	}
 }
 
+// transactionModelToGraphQL converts a transaction model to GraphQL type.
+func transactionModelToGraphQL(transaction *models.Transaction) *Transaction {
+	return &Transaction{
+		ID:               hexEncode(transaction.TransactionID),
+		TransactionID:    hexEncode(transaction.TransactionID),
+		AccountBech:      transaction.AccountBech,
+		BlockNumber:      strconv.FormatInt(transaction.BlockNumber, 10),
+		TransactionIndex: transaction.TransactionIndex,
+	}
+}
+
 func networkStatusModelToGraphQL(status *models.NetworkStatus) (*NetworkStatus, error) {
 	if status == nil {
 		return nil, errors.New("network status is nil")

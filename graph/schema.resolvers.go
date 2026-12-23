@@ -861,12 +861,7 @@ func (r *queryResolver) Transaction(ctx context.Context, input TransactionInput)
 	if err != nil {
 		return nil, handleNotFound(err, "transaction")
 	}
-	return &Transaction{
-		ID:            hexEncode(transaction.TransactionID),
-		TransactionID: hexEncode(transaction.TransactionID),
-		AccountBech:   transaction.AccountBech,
-		BlockNumber:   strconv.FormatInt(transaction.BlockNumber, 10),
-	}, nil
+	return transactionModelToGraphQL(transaction), nil
 }
 
 // Transactions is the resolver for the transactions field.
@@ -907,12 +902,7 @@ func (r *queryResolver) Transactions(ctx context.Context, after *string, before 
 	for i, transaction := range transactions {
 		edges[i] = &TransactionEdge{
 			Cursor: encodeCursor(strconv.Itoa(offset + i)),
-			Node: &Transaction{
-				ID:            hexEncode(transaction.TransactionID),
-				TransactionID: hexEncode(transaction.TransactionID),
-				AccountBech:   transaction.AccountBech,
-				BlockNumber:   strconv.FormatInt(transaction.BlockNumber, 10),
-			},
+			Node:   transactionModelToGraphQL(transaction),
 		}
 	}
 	var startCursor, endCursor *string
@@ -934,12 +924,7 @@ func (r *queryResolver) Search(ctx context.Context, input SearchInput) (*SearchR
 		sr.Block = blockModelToGraphQL(result.Block)
 	}
 	if result.Transaction != nil {
-		sr.Transaction = &Transaction{
-			ID:            hexEncode(result.Transaction.TransactionID),
-			TransactionID: hexEncode(result.Transaction.TransactionID),
-			AccountBech:   result.Transaction.AccountBech,
-			BlockNumber:   strconv.FormatInt(result.Transaction.BlockNumber, 10),
-		}
+		sr.Transaction = transactionModelToGraphQL(result.Transaction)
 	}
 	if result.Account != nil {
 		sr.Account = &Account{
@@ -1002,6 +987,55 @@ func (r *queryResolver) NetworkStatus(ctx context.Context) (*NetworkStatus, erro
 	return networkStatusModelToGraphQL(status)
 }
 
+// Block is the resolver for the block field.
+func (r *transactionResolver) Block(ctx context.Context, obj *Transaction) (*Block, error) {
+	block, err := r.getBlockUseCase.GetBlock(ctx, obj.BlockNumber)
+	if err != nil {
+		return nil, handleNotFound(err, "block")
+	}
+	return blockModelToGraphQL(block), nil
+}
+
+// InputNotes is the resolver for the input_notes field.
+func (r *transactionResolver) InputNotes(ctx context.Context, obj *Transaction) ([]*TransactionInputNote, error) {
+	transactionID, err := hexDecode(obj.TransactionID)
+	if err != nil {
+		return nil, fmt.Errorf("invalid transaction_id hex: %w", err)
+	}
+	notes, err := r.listTransactionNotesUseCase.ListInputNotes(ctx, transactionID)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]*TransactionInputNote, len(notes))
+	for i, note := range notes {
+		result[i] = &TransactionInputNote{Nullifier: hexEncode(note.Nullifier), Erased: note.Erased}
+		if note.Note != nil {
+			result[i].Note = noteModelToGraphQL(note.Note)
+		}
+	}
+	return result, nil
+}
+
+// OutputNotes is the resolver for the output_notes field.
+func (r *transactionResolver) OutputNotes(ctx context.Context, obj *Transaction) ([]*TransactionOutputNote, error) {
+	transactionID, err := hexDecode(obj.TransactionID)
+	if err != nil {
+		return nil, fmt.Errorf("invalid transaction_id hex: %w", err)
+	}
+	notes, err := r.listTransactionNotesUseCase.ListOutputNotes(ctx, transactionID)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]*TransactionOutputNote, len(notes))
+	for i, note := range notes {
+		result[i] = &TransactionOutputNote{NoteID: hexEncode(note.NoteID)}
+		if note.Note != nil {
+			result[i].Note = noteModelToGraphQL(note.Note)
+		}
+	}
+	return result, nil
+}
+
 // Account returns AccountResolver implementation.
 func (r *Resolver) Account() AccountResolver { return &accountResolver{r} }
 
@@ -1025,6 +1059,9 @@ func (r *Resolver) Nullifier() NullifierResolver { return &nullifierResolver{r} 
 // Query returns QueryResolver implementation.
 func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
 
+// Transaction returns TransactionResolver implementation.
+func (r *Resolver) Transaction() TransactionResolver { return &transactionResolver{r} }
+
 type accountResolver struct{ *Resolver }
 type accountUpdateResolver struct{ *Resolver }
 type accountVaultAssetResolver struct{ *Resolver }
@@ -1032,3 +1069,4 @@ type noteResolver struct{ *Resolver }
 type noteAssetResolver struct{ *Resolver }
 type nullifierResolver struct{ *Resolver }
 type queryResolver struct{ *Resolver }
+type transactionResolver struct{ *Resolver }

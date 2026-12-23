@@ -79,6 +79,11 @@ type TransactionDAO struct {
 	InternalTime           string
 }
 
+type TransactionInputNoteDAO struct {
+	Nullifier []byte
+	Erased    bool
+}
+
 type NullifierDAO struct {
 	Nullifier      []byte
 	NullifierIndex int32

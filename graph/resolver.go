@@ -23,6 +23,7 @@ import (
 	listNoteTags "github.com/gateway-fm/midenscan-backend/internal/usecase/list_note_tags"
 	listNotes "github.com/gateway-fm/midenscan-backend/internal/usecase/list_notes"
 	listNullifiers "github.com/gateway-fm/midenscan-backend/internal/usecase/list_nullifiers"
+	listTransactionNotes "github.com/gateway-fm/midenscan-backend/internal/usecase/list_transaction_notes"
 	listTransactions "github.com/gateway-fm/midenscan-backend/internal/usecase/list_transactions"
 	"github.com/gateway-fm/midenscan-backend/internal/usecase/search"
 )
@@ -47,6 +48,7 @@ type Resolver struct {
 	listNoteTagsUseCase                  *listNoteTags.UseCase
 	listNullifiersUseCase                *listNullifiers.UseCase
 	listTransactionsUseCase              *listTransactions.UseCase
+	listTransactionNotesUseCase          *listTransactionNotes.UseCase
 	listAccountStorageSlotsUseCase       *listAccountStorageSlots.UseCase
 	listAccountStorageSlotMapsUseCase    *listAccountStorageSlotMaps.UseCase
 	listAccountVaultAssetsUseCase        *listAccountVaultAssets.UseCase
@@ -73,6 +75,7 @@ func NewResolver(
 	listNoteTagsUC *listNoteTags.UseCase,
 	listNullifiersUC *listNullifiers.UseCase,
 	listTransactionsUC *listTransactions.UseCase,
+	listTransactionNotesUC *listTransactionNotes.UseCase,
 	listAccountStorageSlotsUC *listAccountStorageSlots.UseCase,
 	listAccountStorageSlotMapsUC *listAccountStorageSlotMaps.UseCase,
 	listAccountVaultAssetsUC *listAccountVaultAssets.UseCase,
@@ -100,6 +103,7 @@ func NewResolver(
 		listNoteTagsUseCase:                  listNoteTagsUC,
 		listNullifiersUseCase:                listNullifiersUC,
 		listTransactionsUseCase:              listTransactionsUC,
+		listTransactionNotesUseCase:          listTransactionNotesUC,
 		listAccountStorageSlotsUseCase:       listAccountStorageSlotsUC,
 		listAccountStorageSlotMapsUseCase:    listAccountStorageSlotMapsUC,
 		listAccountVaultAssetsUseCase:        listAccountVaultAssetsUC,

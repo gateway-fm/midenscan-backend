@@ -264,6 +264,30 @@ type Transaction {
   transaction_id: DigestString!
   account_bech: String!
   block_number: BigIntNumber!
+  transaction_index: Int!
+  block: Block!
+  input_notes: [TransactionInputNote!]!
+  output_notes: [TransactionOutputNote!]!
+}
+
+type TransactionInputNote {
+  nullifier: DigestString!
+  """
+  Whether the note was created and consumed in the same block, so it was never stored on chain.
+  """
+  erased: Boolean!
+  """
+  The consumed note. Null when it is private or erased.
+  """
+  note: Note
+}
+
+type TransactionOutputNote {
+  note_id: DigestString!
+  """
+  The created note. Null when it was erased: created and consumed in the same block.
+  """
+  note: Note
 }
 
 type OverviewStats {
