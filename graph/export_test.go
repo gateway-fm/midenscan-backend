@@ -1,7 +1,10 @@
 package graph
 
 // Test hooks exposing unexported helpers and keys to black-box tests.
-var RPCStatusModelToGraphQL = rpcStatusModelToGraphQL
+var (
+	RPCStatusModelToGraphQL   = rpcStatusModelToGraphQL
+	TransactionModelToGraphQL = transactionModelToGraphQL
+)
 
 const (
 	RPCDetailKey     = rpcDetailKey

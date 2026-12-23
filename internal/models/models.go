@@ -118,6 +118,20 @@ type Transaction struct {
 	InternalTime           *big.Int
 }
 
+// TransactionInputNote is a note consumed by a transaction. Note is nil when its nullifier can't be
+// linked to a note, because the note is private or was created and consumed in the same batch.
+type TransactionInputNote struct {
+	Nullifier []byte
+	Note      *Note
+}
+
+// TransactionOutputNote is a note created by a transaction. Note is nil when it was consumed in the
+// same batch, so it was never included in a block.
+type TransactionOutputNote struct {
+	NoteID []byte
+	Note   *Note
+}
+
 type Nullifier struct {
 	Nullifier      []byte
 	NullifierIndex int

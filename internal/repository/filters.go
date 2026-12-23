@@ -22,6 +22,8 @@ type NoteFilters struct {
 	Sender      *string
 	NoteTag     *int64
 	Nullifier   []byte
+	NoteIDs     [][]byte
+	Nullifiers  [][]byte
 	OrderBy     string
 	SortBy      string
 }

@@ -35,6 +35,12 @@ models:
     fields:
       note:
         resolver: true
+  Transaction:
+    fields:
+      input_notes:
+        resolver: true
+      output_notes:
+        resolver: true
   AccountVaultAsset:
     fields:
       fungible_faucet_account:

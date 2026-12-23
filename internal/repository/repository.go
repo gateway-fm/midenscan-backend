@@ -678,6 +678,16 @@ func (r *Repository) ListNotes(ctx context.Context, filters NoteFilters, limit, 
 		args = append(args, filters.Nullifier)
 		argIdx++
 	}
+	if filters.NoteIDs != nil {
+		whereClauses = append(whereClauses, fmt.Sprintf("note_id = ANY($%d::bytea[])", argIdx))
+		args = append(args, filters.NoteIDs)
+		argIdx++
+	}
+	if filters.Nullifiers != nil {
+		whereClauses = append(whereClauses, fmt.Sprintf("nullifier = ANY($%d::bytea[])", argIdx))
+		args = append(args, filters.Nullifiers)
+		argIdx++
+	}
 	if len(whereClauses) > 0 {
 		query += " WHERE " + strings.Join(whereClauses, " AND ")
 	}
@@ -759,6 +769,40 @@ func (r *Repository) GetTransaction(ctx context.Context, transactionID []byte) (
 		return nil, fmt.Errorf("failed to get transaction: %w", err)
 	}
 	return &d, nil
+}
+
+const queryListTransactionInputNullifiers = `
+	SELECT nullifier
+	FROM transaction_input_note
+	WHERE transaction_id = $1
+	ORDER BY nullifier
+`
+
+func (r *Repository) ListTransactionInputNullifiers(ctx context.Context, transactionID []byte) ([][]byte, error) {
+	return r.listDigests(ctx, queryListTransactionInputNullifiers, transactionID)
+}
+
+const queryListTransactionOutputNoteIDs = `
+	SELECT note_id
+	FROM transaction_output_note
+	WHERE transaction_id = $1
+	ORDER BY note_id
+`
+
+func (r *Repository) ListTransactionOutputNoteIDs(ctx context.Context, transactionID []byte) ([][]byte, error) {
+	return r.listDigests(ctx, queryListTransactionOutputNoteIDs, transactionID)
+}
+
+func (r *Repository) listDigests(ctx context.Context, query string, transactionID []byte) ([][]byte, error) {
+	rows, err := r.pool.Query(ctx, query, transactionID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list transaction notes: %w", err)
+	}
+	digests, err := pgx.CollectRows(rows, pgx.RowTo[[]byte])
+	if err != nil {
+		return nil, fmt.Errorf("failed to scan transaction notes: %w", err)
+	}
+	return digests, nil
 }
 
 const queryListTransactionsBase = `

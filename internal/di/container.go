@@ -41,6 +41,7 @@ import (
 	listNoteTagsUC "github.com/gateway-fm/midenscan-backend/internal/usecase/list_note_tags"
 	listNotesUC "github.com/gateway-fm/midenscan-backend/internal/usecase/list_notes"
 	listNullifiersUC "github.com/gateway-fm/midenscan-backend/internal/usecase/list_nullifiers"
+	listTransactionNotesUC "github.com/gateway-fm/midenscan-backend/internal/usecase/list_transaction_notes"
 	listTransactionsUC "github.com/gateway-fm/midenscan-backend/internal/usecase/list_transactions"
 	searchUC "github.com/gateway-fm/midenscan-backend/internal/usecase/search"
 	"github.com/gateway-fm/midenscan-backend/pkg/clients/postgres"
@@ -78,6 +79,7 @@ type Container struct {
 	listNoteTagsUseCase                  *listNoteTagsUC.UseCase
 	listNullifiersUseCase                *listNullifiersUC.UseCase
 	listTransactionsUseCase              *listTransactionsUC.UseCase
+	listTransactionNotesUseCase          *listTransactionNotesUC.UseCase
 	listAccountStorageSlotsUseCase       *listAccountStorageSlotsUC.UseCase
 	listAccountStorageSlotMapsUseCase    *listAccountStorageSlotMapsUC.UseCase
 	listAccountVaultAssetsUseCase        *listAccountVaultAssetsUC.UseCase
@@ -383,6 +385,16 @@ func (c *Container) getListTransactionsUseCase() *listTransactionsUC.UseCase {
 	})
 }
 
+func (c *Container) getListTransactionNotesUseCase() *listTransactionNotesUC.UseCase {
+	return get(&c.listTransactionNotesUseCase, func() *listTransactionNotesUC.UseCase {
+		return listTransactionNotesUC.New(
+			c.getRepository(),
+			c.GetLogger(),
+			c.getMetricsRegistry(),
+		)
+	})
+}
+
 func (c *Container) getListAccountStorageSlotsUseCase() *listAccountStorageSlotsUC.UseCase {
 	return get(&c.listAccountStorageSlotsUseCase, func() *listAccountStorageSlotsUC.UseCase {
 		return listAccountStorageSlotsUC.New(
@@ -480,6 +492,7 @@ func (c *Container) getResolver() *graph.Resolver {
 			c.getListNoteTagsUseCase(),
 			c.getListNullifiersUseCase(),
 			c.getListTransactionsUseCase(),
+			c.getListTransactionNotesUseCase(),
 			c.getListAccountStorageSlotsUseCase(),
 			c.getListAccountStorageSlotMapsUseCase(),
 			c.getListAccountVaultAssetsUseCase(),

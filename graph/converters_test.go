@@ -1,7 +1,11 @@
 package graph_test
 
 import (
+	"bytes"
+	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/require"
 
 	"github.com/gateway-fm/midenscan-backend/graph"
 	"github.com/gateway-fm/midenscan-backend/internal/models"
@@ -73,4 +77,27 @@ func TestRPCStatusModelToGraphQL(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestTransactionModelToGraphQL(t *testing.T) {
+	got := graph.TransactionModelToGraphQL(&models.Transaction{
+		TransactionID:          bytes.Repeat([]byte{0x01}, 32),
+		AccountBech:            "mtst1account",
+		BlockNumber:            42,
+		Timestamp:              1798024015,
+		TransactionIndex:       3,
+		InitialStateCommitment: bytes.Repeat([]byte{0x02}, 32),
+		FinalStateCommitment:   bytes.Repeat([]byte{0x03}, 32),
+	})
+
+	require.Equal(t, &graph.Transaction{
+		ID:                     "0x" + strings.Repeat("01", 32),
+		TransactionID:          "0x" + strings.Repeat("01", 32),
+		AccountBech:            "mtst1account",
+		BlockNumber:            "42",
+		Timestamp:              "1798024015",
+		TransactionIndex:       3,
+		InitialStateCommitment: "0x" + strings.Repeat("02", 32),
+		FinalStateCommitment:   "0x" + strings.Repeat("03", 32),
+	}, got)
 }

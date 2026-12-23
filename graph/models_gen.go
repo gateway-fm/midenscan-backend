@@ -419,10 +419,16 @@ type SearchResult struct {
 }
 
 type Transaction struct {
-	ID            string `json:"id"`
-	TransactionID string `json:"transaction_id"`
-	AccountBech   string `json:"account_bech"`
-	BlockNumber   string `json:"block_number"`
+	ID                     string                   `json:"id"`
+	TransactionID          string                   `json:"transaction_id"`
+	AccountBech            string                   `json:"account_bech"`
+	BlockNumber            string                   `json:"block_number"`
+	Timestamp              string                   `json:"timestamp"`
+	TransactionIndex       int                      `json:"transaction_index"`
+	InitialStateCommitment string                   `json:"initial_state_commitment"`
+	FinalStateCommitment   string                   `json:"final_state_commitment"`
+	InputNotes             []*TransactionInputNote  `json:"input_notes"`
+	OutputNotes            []*TransactionOutputNote `json:"output_notes"`
 }
 
 type TransactionConnection struct {
@@ -437,6 +443,19 @@ type TransactionEdge struct {
 
 type TransactionInput struct {
 	TransactionID string `json:"transaction_id"`
+}
+
+type TransactionInputNote struct {
+	Nullifier string `json:"nullifier"`
+	// The consumed note. Null when its nullifier can't be linked to a note, because the note is private
+	// or was created and consumed in the same batch.
+	Note *Note `json:"note,omitempty"`
+}
+
+type TransactionOutputNote struct {
+	NoteID string `json:"note_id"`
+	// The created note. Null when it was consumed in the same batch, so it was never included in a block.
+	Note *Note `json:"note,omitempty"`
 }
 
 type TransactionsInput struct {
