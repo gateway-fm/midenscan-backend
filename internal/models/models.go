@@ -119,14 +119,14 @@ type Transaction struct {
 }
 
 // TransactionInputNote is a note consumed by a transaction. Note is nil when its nullifier can't be
-// linked to a note, because the note is private or was created and consumed in the same batch.
+// linked to a note, because the note is private or was erased.
 type TransactionInputNote struct {
 	Nullifier []byte
 	Note      *Note
 }
 
-// TransactionOutputNote is a note created by a transaction. Note is nil when it was consumed in the
-// same batch, so it was never included in a block.
+// TransactionOutputNote is a note created by a transaction. Note is nil when it was erased, which
+// means that it was created and consumed in the same batch.
 type TransactionOutputNote struct {
 	NoteID []byte
 	Note   *Note

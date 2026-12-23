@@ -70,7 +70,7 @@ func TestListOutputNotes(t *testing.T) {
 	require.Equal(t, 2, repo.limit)
 	require.Len(t, got, 2)
 	require.Equal(t, digestA, got[0].NoteID)
-	require.Nil(t, got[0].Note, "note consumed in the same batch")
+	require.Nil(t, got[0].Note, "erased note")
 	require.Equal(t, digestB, got[1].NoteID)
 	require.Equal(t, models.NoteType("Private"), got[1].Note.NoteType)
 }

@@ -987,6 +987,15 @@ func (r *queryResolver) NetworkStatus(ctx context.Context) (*NetworkStatus, erro
 	return networkStatusModelToGraphQL(status)
 }
 
+// Block is the resolver for the block field.
+func (r *transactionResolver) Block(ctx context.Context, obj *Transaction) (*Block, error) {
+	block, err := r.getBlockUseCase.GetBlock(ctx, obj.BlockNumber)
+	if err != nil {
+		return nil, handleNotFound(err, "block")
+	}
+	return blockModelToGraphQL(block), nil
+}
+
 // InputNotes is the resolver for the input_notes field.
 func (r *transactionResolver) InputNotes(ctx context.Context, obj *Transaction) ([]*TransactionInputNote, error) {
 	transactionID, err := hexDecode(obj.TransactionID)

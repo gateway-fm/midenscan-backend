@@ -37,6 +37,8 @@ models:
         resolver: true
   Transaction:
     fields:
+      block:
+        resolver: true
       input_notes:
         resolver: true
       output_notes:

@@ -388,16 +388,14 @@ type ComplexityRoot struct {
 	}
 
 	Transaction struct {
-		AccountBech            func(childComplexity int) int
-		BlockNumber            func(childComplexity int) int
-		FinalStateCommitment   func(childComplexity int) int
-		ID                     func(childComplexity int) int
-		InitialStateCommitment func(childComplexity int) int
-		InputNotes             func(childComplexity int) int
-		OutputNotes            func(childComplexity int) int
-		Timestamp              func(childComplexity int) int
-		TransactionID          func(childComplexity int) int
-		TransactionIndex       func(childComplexity int) int
+		AccountBech      func(childComplexity int) int
+		Block            func(childComplexity int) int
+		BlockNumber      func(childComplexity int) int
+		ID               func(childComplexity int) int
+		InputNotes       func(childComplexity int) int
+		OutputNotes      func(childComplexity int) int
+		TransactionID    func(childComplexity int) int
+		TransactionIndex func(childComplexity int) int
 	}
 
 	TransactionConnection struct {
@@ -472,6 +470,7 @@ type QueryResolver interface {
 	NetworkStatus(ctx context.Context) (*NetworkStatus, error)
 }
 type TransactionResolver interface {
+	Block(ctx context.Context, obj *Transaction) (*Block, error)
 	InputNotes(ctx context.Context, obj *Transaction) ([]*TransactionInputNote, error)
 	OutputNotes(ctx context.Context, obj *Transaction) ([]*TransactionOutputNote, error)
 }
@@ -1942,30 +1941,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Transaction.AccountBech(childComplexity), true
+	case "Transaction.block":
+		if e.ComplexityRoot.Transaction.Block == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Transaction.Block(childComplexity), true
 	case "Transaction.block_number":
 		if e.ComplexityRoot.Transaction.BlockNumber == nil {
 			break
 		}
 
 		return e.ComplexityRoot.Transaction.BlockNumber(childComplexity), true
-	case "Transaction.final_state_commitment":
-		if e.ComplexityRoot.Transaction.FinalStateCommitment == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Transaction.FinalStateCommitment(childComplexity), true
 	case "Transaction.id":
 		if e.ComplexityRoot.Transaction.ID == nil {
 			break
 		}
 
 		return e.ComplexityRoot.Transaction.ID(childComplexity), true
-	case "Transaction.initial_state_commitment":
-		if e.ComplexityRoot.Transaction.InitialStateCommitment == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Transaction.InitialStateCommitment(childComplexity), true
 	case "Transaction.input_notes":
 		if e.ComplexityRoot.Transaction.InputNotes == nil {
 			break
@@ -1978,12 +1971,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Transaction.OutputNotes(childComplexity), true
-	case "Transaction.timestamp":
-		if e.ComplexityRoot.Transaction.Timestamp == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Transaction.Timestamp(childComplexity), true
 	case "Transaction.transaction_id":
 		if e.ComplexityRoot.Transaction.TransactionID == nil {
 			break
@@ -2403,10 +2390,8 @@ type Transaction {
   transaction_id: DigestString!
   account_bech: String!
   block_number: BigIntNumber!
-  timestamp: BigIntNumber!
   transaction_index: Int!
-  initial_state_commitment: DigestString!
-  final_state_commitment: DigestString!
+  block: Block!
   input_notes: [TransactionInputNote!]!
   output_notes: [TransactionOutputNote!]!
 }
@@ -2415,7 +2400,7 @@ type TransactionInputNote {
   nullifier: DigestString!
   """
   The consumed note. Null when its nullifier can't be linked to a note, because the note is private
-  or was created and consumed in the same batch.
+  or was erased (created and consumed in the same batch).
   """
   note: Note
 }
@@ -2423,7 +2408,7 @@ type TransactionInputNote {
 type TransactionOutputNote {
   note_id: DigestString!
   """
-  The created note. Null when it was consumed in the same batch, so it was never included in a block.
+  The created note. Null when it was erased (created and consumed in the same batch).
   """
   note: Note
 }
@@ -3378,14 +3363,10 @@ func (ec *executionContext) childFields_Transaction(ctx context.Context, field g
 		return ec.fieldContext_Transaction_account_bech(ctx, field)
 	case "block_number":
 		return ec.fieldContext_Transaction_block_number(ctx, field)
-	case "timestamp":
-		return ec.fieldContext_Transaction_timestamp(ctx, field)
 	case "transaction_index":
 		return ec.fieldContext_Transaction_transaction_index(ctx, field)
-	case "initial_state_commitment":
-		return ec.fieldContext_Transaction_initial_state_commitment(ctx, field)
-	case "final_state_commitment":
-		return ec.fieldContext_Transaction_final_state_commitment(ctx, field)
+	case "block":
+		return ec.fieldContext_Transaction_block(ctx, field)
 	case "input_notes":
 		return ec.fieldContext_Transaction_input_notes(ctx, field)
 	case "output_notes":
@@ -10289,29 +10270,6 @@ func (ec *executionContext) fieldContext_Transaction_block_number(_ context.Cont
 	return graphql.NewScalarFieldContext("Transaction", field, false, false, errors.New("field of type BigIntNumber does not have child fields"))
 }
 
-func (ec *executionContext) _Transaction_timestamp(ctx context.Context, field graphql.CollectedField, obj *Transaction) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Transaction_timestamp(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.Timestamp, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return ec.marshalNBigIntNumber2string(ctx, selections, v)
-		},
-		true,
-		true,
-	)
-}
-func (ec *executionContext) fieldContext_Transaction_timestamp(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Transaction", field, false, false, errors.New("field of type BigIntNumber does not have child fields"))
-}
-
 func (ec *executionContext) _Transaction_transaction_index(ctx context.Context, field graphql.CollectedField, obj *Transaction) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -10335,50 +10293,36 @@ func (ec *executionContext) fieldContext_Transaction_transaction_index(_ context
 	return graphql.NewScalarFieldContext("Transaction", field, false, false, errors.New("field of type Int does not have child fields"))
 }
 
-func (ec *executionContext) _Transaction_initial_state_commitment(ctx context.Context, field graphql.CollectedField, obj *Transaction) (ret graphql.Marshaler) {
+func (ec *executionContext) _Transaction_block(ctx context.Context, field graphql.CollectedField, obj *Transaction) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Transaction_initial_state_commitment(ctx, field)
+			return ec.fieldContext_Transaction_block(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.InitialStateCommitment, nil
+			return ec.Resolvers.Transaction().Block(ctx, obj)
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return ec.marshalNDigestString2string(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v *Block) graphql.Marshaler {
+			return ec.marshalNBlock2ᚖgithubᚗcomᚋgatewayᚑfmᚋmidenscanᚑbackendᚋgraphᚐBlock(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Transaction_initial_state_commitment(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Transaction", field, false, false, errors.New("field of type DigestString does not have child fields"))
-}
-
-func (ec *executionContext) _Transaction_final_state_commitment(ctx context.Context, field graphql.CollectedField, obj *Transaction) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Transaction_final_state_commitment(ctx, field)
+func (ec *executionContext) fieldContext_Transaction_block(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Transaction",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Block(ctx, field)
 		},
-		func(ctx context.Context) (any, error) {
-			return obj.FinalStateCommitment, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return ec.marshalNDigestString2string(ctx, selections, v)
-		},
-		true,
-		true,
-	)
-}
-func (ec *executionContext) fieldContext_Transaction_final_state_commitment(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Transaction", field, false, false, errors.New("field of type DigestString does not have child fields"))
+	}
+	return fc, nil
 }
 
 func (ec *executionContext) _Transaction_input_notes(ctx context.Context, field graphql.CollectedField, obj *Transaction) (ret graphql.Marshaler) {
@@ -15636,26 +15580,47 @@ func (ec *executionContext) _Transaction(ctx context.Context, sel ast.SelectionS
 			if out.Values[i] == graphql.Null {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "timestamp":
-			out.Values[i] = ec._Transaction_timestamp(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				atomic.AddUint32(&out.Invalids, 1)
-			}
 		case "transaction_index":
 			out.Values[i] = ec._Transaction_transaction_index(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "initial_state_commitment":
-			out.Values[i] = ec._Transaction_initial_state_commitment(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				atomic.AddUint32(&out.Invalids, 1)
+		case "block":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Transaction_block(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
 			}
-		case "final_state_commitment":
-			out.Values[i] = ec._Transaction_final_state_commitment(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				atomic.AddUint32(&out.Invalids, 1)
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
 			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "input_notes":
 			field := field
 
